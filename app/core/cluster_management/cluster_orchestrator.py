@@ -1,18 +1,28 @@
 from .cluster_manager import ClusterManager
+from .distributed_coordinator import DistributedCoordinator
 
 
 class ClusterOrchestrator:
     def __init__(self):
         self.cluster_manager = ClusterManager()
+        self.coordinator = DistributedCoordinator(
+            self.cluster_manager
+        )
 
     def start_cluster(self):
-        self.cluster_manager.state.update_status("running")
+        self.cluster_manager.state.update_status(
+            "running"
+        )
+
         return {
             "status": "cluster_started"
         }
 
     def stop_cluster(self):
-        self.cluster_manager.state.update_status("stopped")
+        self.cluster_manager.state.update_status(
+            "stopped"
+        )
+
         return {
             "status": "cluster_stopped"
         }
@@ -33,6 +43,26 @@ class ClusterOrchestrator:
         return {
             "leader": None
         }
+
+    def coordinate(
+        self,
+        command: str,
+        payload: dict,
+    ):
+        return self.coordinator.coordinate(
+            command,
+            payload,
+        )
+
+    def broadcast(
+        self,
+        event: str,
+        payload: dict,
+    ):
+        return self.coordinator.broadcast(
+            event,
+            payload,
+        )
 
     def snapshot(self):
         return self.cluster_manager.get_cluster_snapshot()

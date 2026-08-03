@@ -6,6 +6,7 @@ from .failover_manager import FailoverManager
 from .cluster_state import ClusterState
 from .cluster_metrics import ClusterMetrics
 from .cluster_discovery import ClusterDiscovery
+from .cluster_sync import ClusterSync
 
 
 class ClusterManager:
@@ -14,6 +15,7 @@ class ClusterManager:
         self.health_monitor = HealthMonitor(self.registry)
         self.leader_election = LeaderElection(self.registry)
         self.failover_manager = FailoverManager(self.registry)
+
         self.state = ClusterState()
 
         self.metrics = ClusterMetrics(
@@ -23,6 +25,11 @@ class ClusterManager:
 
         self.discovery = ClusterDiscovery(
             self.registry,
+        )
+
+        self.sync = ClusterSync(
+            self.registry,
+            self.state,
         )
 
     def add_node(
@@ -84,6 +91,12 @@ class ClusterManager:
 
     def get_cluster_snapshot(self):
         return self.discovery.snapshot()
+
+    def export_cluster_state(self):
+        return self.sync.export_state()
+
+    def import_cluster_state(self, data):
+        self.sync.import_state(data)
 
     def online_nodes(self):
         self.check_health()
