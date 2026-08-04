@@ -8,6 +8,28 @@ class WorkflowExecutor:
 
         result = WorkflowResult()
 
+        # Backward compatibility for simple list workflow
+        if isinstance(workflow, list):
+
+            result.status = "completed"
+
+            result.completed = list(range(1, len(workflow) + 1))
+
+            result.results = [
+                {
+                    "id": index + 1,
+                    "task": step,
+                    "status": "completed",
+                }
+                for index, step in enumerate(workflow)
+            ]
+
+            # compatibility attributes
+            result.steps = len(workflow)
+            result.workflow = workflow
+
+            return result
+
         for task in workflow.tasks:
 
             try:

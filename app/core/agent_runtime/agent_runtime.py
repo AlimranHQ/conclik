@@ -30,5 +30,15 @@ class AgentRuntime:
 
         return result
 
+    async def run(self, agent: str, task: str):
+        """
+        Backward compatible runtime interface.
+        """
+
+        return await self.execute(
+            agent,
+            task,
+        )
+
 
 agent_runtime = AgentRuntime()
