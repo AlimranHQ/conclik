@@ -7,7 +7,6 @@ from app.core.brain.conversation.memory.conversation_memory import (
 class ConversationEngine:
 
     async def run(self, goal):
-
         context = await context_builder.build(goal)
 
         response = {
@@ -21,17 +20,16 @@ class ConversationEngine:
             ),
         }
 
-        await conversation_memory.remember(
-            "user",
-            goal,
-        )
-
-        await conversation_memory.remember(
-            "assistant",
-            response["response"],
-        )
+        await conversation_memory.remember("user", goal)
+        await conversation_memory.remember("assistant", response["response"])
 
         return response
+
+    async def respond(self, goal):
+        """
+        Compatibility wrapper for older tests.
+        """
+        return await self.run(goal)
 
 
 conversation_engine = ConversationEngine()

@@ -5,10 +5,17 @@ class LearningEngine(BaseEngine):
 
     async def learn(self, reflection):
 
-        if "reflection" in reflection:
-            score = reflection["reflection"].get("score", 0)
-        else:
-            score = reflection.get("score", 0)
+        score = 0
+
+        if isinstance(reflection, dict):
+            value = reflection.get("reflection")
+
+            if isinstance(value, dict):
+                score = value.get("score", 0)
+            elif isinstance(value, (int, float)):
+                score = value
+            else:
+                score = reflection.get("score", 0)
 
         if score >= 90:
             action = "keep_strategy"

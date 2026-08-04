@@ -13,7 +13,7 @@ async def main():
 
     print(result)
 
-    assert result["status"] == "ready"
+    assert result["status"] == "personality_ready"
     assert result["emotion"] == "OPTIMIZATION"
     assert result["personality"]["identity"] == "AI Operating System"
 
