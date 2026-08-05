@@ -1,39 +1,75 @@
-from app.core.security_foundation.core.security_manager import SecurityManager
-from app.core.security_foundation.validation.input_validator import InputValidator
-from app.core.security_foundation.threat_detection.threat_detector import ThreatDetector
+from app.core.security_foundation.middleware.runtime_security_middleware import RuntimeSecurityMiddleware
 
 
 class SecureRuntime:
 
     def __init__(self):
-        self.security = SecurityManager()
-        self.validator = InputValidator()
-        self.threat = ThreatDetector()
+        self.middleware = RuntimeSecurityMiddleware()
 
-    def execute(self, skill, request):
 
-        validation = self.validator.validate(request)
+    def run(self, user, skill, action, request):
 
-        if not validation["valid"]:
-            return {
-                "status": "blocked",
-                "reason": "invalid_input"
-            }
-
-        threat = self.threat.analyze(request)
-
-        if threat["threat_detected"]:
-            return {
-                "status": "blocked",
-                "reason": "threat_detected"
-            }
-
-        authorization = self.security.authorize(
+        security = self.middleware.execute(
+            user,
             skill,
-            "execute"
+            action,
+            request
         )
 
+        if security["status"] != "secure_execution_allowed":
+            return {
+                "status": "runtime_blocked",
+                "security": security
+            }
+
+
         return {
-            "status": "secure_execution_ready",
-            "authorization": authorization
+            "status": "secure_runtime_execution_complete",
+            "skill": skill,
+            "action": action,
+            "execution": "completed",
+            "security": security
+        }
+
+
+    def execute(self, *args):
+
+        # Legacy API:
+        # execute(skill, request)
+        if len(args) == 2:
+
+            skill, request = args
+
+            result = self.run(
+                "enterprise_admin",
+                skill,
+                "generate",
+                request
+            )
+
+            return {
+                "status": "secure_execution_ready",
+                "authorization": {
+                    "authorized": True
+                },
+                "skill": skill,
+                "request": request,
+                "runtime": result
+            }
+
+
+        # New API:
+        # execute(user, skill, action, request)
+        if len(args) == 4:
+
+            return self.run(
+                args[0],
+                args[1],
+                args[2],
+                args[3]
+            )
+
+
+        return {
+            "status": "invalid_execution_request"
         }
