@@ -27,6 +27,11 @@ class SecurityPolicyEngine:
             "presentation": [
                 "read",
                 "analyze"
+            ],
+
+            "email": [
+                "read",
+                "analyze"
             ]
         }
 
