@@ -32,6 +32,11 @@ class SecurityPolicyEngine:
             "email": [
                 "read",
                 "analyze"
+            ],
+
+            "calendar": [
+                "read",
+                "analyze"
             ]
         }
 
