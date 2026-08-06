@@ -37,6 +37,11 @@ class SecurityPolicyEngine:
             "calendar": [
                 "read",
                 "analyze"
+            ],
+
+            "contacts": [
+                "read",
+                "analyze"
             ]
         }
 
