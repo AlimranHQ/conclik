@@ -42,6 +42,11 @@ class SecurityPolicyEngine:
             "contacts": [
                 "read",
                 "analyze"
+            ],
+
+            "knowledge": [
+                "read",
+                "analyze"
             ]
         }
 
