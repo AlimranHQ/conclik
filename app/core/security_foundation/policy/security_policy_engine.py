@@ -17,6 +17,11 @@ class SecurityPolicyEngine:
             "word": [
                 "read",
                 "analyze"
+            ],
+
+            "pdf": [
+                "read",
+                "analyze"
             ]
         }
 
