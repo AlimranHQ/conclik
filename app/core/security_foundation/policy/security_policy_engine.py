@@ -22,6 +22,11 @@ class SecurityPolicyEngine:
             "pdf": [
                 "read",
                 "analyze"
+            ],
+
+            "presentation": [
+                "read",
+                "analyze"
             ]
         }
 
