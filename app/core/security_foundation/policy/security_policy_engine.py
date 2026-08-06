@@ -8,7 +8,13 @@ class SecurityPolicyEngine:
                 "analyze",
                 "preview"
             ],
+
             "excel": [
+                "read",
+                "analyze"
+            ],
+
+            "word": [
                 "read",
                 "analyze"
             ]
