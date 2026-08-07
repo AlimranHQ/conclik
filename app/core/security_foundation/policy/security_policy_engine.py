@@ -47,6 +47,11 @@ class SecurityPolicyEngine:
             "knowledge": [
                 "read",
                 "analyze"
+            ],
+
+            "search": [
+                "read",
+                "analyze"
             ]
         }
 
