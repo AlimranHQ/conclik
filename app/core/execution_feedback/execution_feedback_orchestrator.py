@@ -15,71 +15,58 @@ from app.core.execution_feedback.execution_feedback_decision_engine import (
 class ExecutionFeedbackOrchestrator:
 
     async def run(self, context):
+        context = context or {}
+
+        feedback_input = context.get("feedback", {})
+        outcome = context.get("outcome", {})
+
         feedback_engine = ExecutionFeedbackEngine()
-        pattern_analyzer = ExecutionFeedbackPatternAnalyzer()
-        strategy_engine = ExecutionFeedbackStrategyEngine()
-        decision_engine = ExecutionFeedbackDecisionEngine()
 
-        feedback_input = context.get(
-            "feedback",
-            {},
-        )
-
-        feedback_result = await feedback_engine.analyze(
+        feedback = await feedback_engine.analyze(
             feedback_input,
-            context.get("outcome", {}),
+            outcome,
         )
 
-        feedback = feedback_result["feedback"]
+        pattern_analyzer = ExecutionFeedbackPatternAnalyzer()
 
-        pattern_input = context.get(
-            "patterns",
-            {},
+        patterns = await pattern_analyzer.analyze(
+            feedback["feedback"]
         )
 
-        pattern_payload = dict(feedback)
-        pattern_payload.update(pattern_input)
+        strategy_engine = ExecutionFeedbackStrategyEngine()
 
-        pattern_result = await pattern_analyzer.analyze(
-            pattern_payload
+        strategy = await strategy_engine.select(
+            patterns["analysis"]
         )
 
-        patterns = pattern_result["analysis"]
-
-        strategy_result = await strategy_engine.select(
-            patterns
-        )
-
-        strategy = strategy_result["strategy"]
-
-        selected_strategy = strategy[
-            "selected_strategy"
-        ]
+        strategy_data = strategy["strategy"]
 
         decision_context = {
-            "feedback_score": feedback["score"],
-            "pattern_score": patterns[
-                "pattern_score"
-            ],
-            "strategy_score": selected_strategy[
-                "feedback_score"
-            ],
-            "selected_strategy": selected_strategy[
-                "name"
-            ],
-            "priority": strategy["priority"],
+            "feedback_score": feedback["feedback"].get("score", 0),
+            "pattern_score": patterns["analysis"].get(
+                "pattern_score", 0
+            ),
+            "strategy_score": strategy_data.get(
+                "selected_strategy", {}
+            ).get("feedback_score", 0),
+            "selected_strategy": strategy_data.get(
+                "selected_strategy", {}
+            ).get("name", ""),
+            "priority": patterns["analysis"].get(
+                "priority", "high"
+            ),
         }
 
-        decision_result = await decision_engine.decide(
+        decision_engine = ExecutionFeedbackDecisionEngine()
+
+        decision = await decision_engine.decide(
             decision_context
         )
 
         return {
             "status": "execution_feedback_completed",
-            "feedback": feedback,
-            "patterns": patterns,
-            "strategy": strategy,
-            "decision": decision_result[
-                "decision"
-            ],
+            "feedback": feedback["feedback"],
+            "patterns": patterns["analysis"],
+            "strategy": strategy_data,
+            "decision": decision["decision"],
         }
