@@ -30,7 +30,7 @@ class ExecutionFeedbackMemoryRecall:
             }
 
         experience = matching[0]
-        score = experience.get("score", 0)
+        score = min(100, experience.get("score", 0))
 
         if score >= 90:
             signal = "strong_memory"

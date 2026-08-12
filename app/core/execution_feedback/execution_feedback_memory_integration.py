@@ -75,15 +75,14 @@ class ExecutionFeedbackMemoryIntegration:
             experience,
         )
 
-        memory_score = round(
+        memory_score = min(100, round(
             (
                 experience["score"]
                 + experience["integration_score"]
             )
             / 2,
             2,
-        )
-
+        ))
         if memory_score >= 90:
             signal = "strong_memory"
             recommendation = "reuse_successful_experience"

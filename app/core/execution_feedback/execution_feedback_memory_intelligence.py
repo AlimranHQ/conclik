@@ -1,6 +1,9 @@
 from app.core.execution_feedback.execution_feedback_memory_integration import (
     ExecutionFeedbackMemoryIntegration,
 )
+from app.core.execution_feedback.execution_feedback_memory_consolidation import (
+    ExecutionFeedbackMemoryConsolidation,
+)
 from app.core.execution_feedback.execution_feedback_memory_recall import (
     ExecutionFeedbackMemoryRecall,
 )
@@ -30,14 +33,20 @@ class ExecutionFeedbackMemoryIntelligence:
 
         recall_data = recalled["memory_recall"]
 
+        consolidation_engine = ExecutionFeedbackMemoryConsolidation()
+        consolidated = consolidation_engine.consolidate(
+            memory_data,
+            recall_data,
+        )
+        consolidation_data = consolidated["memory_consolidation"]
+
         store_score = memory_data.get("score", 0)
         recall_score = recall_data.get("score", 0)
 
-        intelligence_score = round(
+        intelligence_score = min(100, round(
             (store_score + recall_score) / 2,
             2,
-        )
-
+        ))
         if intelligence_score >= 90:
             signal = "strong_memory_intelligence"
             recommendation = "reuse_successful_experience"
@@ -61,5 +70,7 @@ class ExecutionFeedbackMemoryIntelligence:
                 "recommendation": recommendation,
                 "memory_store": stored,
                 "memory_recall": recalled,
+                "memory_consolidation": consolidated,
+                "consolidation_score": consolidation_data.get("score", 0),
             },
         }
