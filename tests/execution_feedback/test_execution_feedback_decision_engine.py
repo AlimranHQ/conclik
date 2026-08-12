@@ -11,18 +11,12 @@ async def run():
 
     result = await engine.decide(
         {
-            "score": 94.89,
-        },
-        {
-            "score": 95.67,
-        },
-        {
-            "score": 95.32,
-            "selected_strategy": {
-                "name": "strategy_beta",
-                "optimized_score": 98.68,
-            },
-        },
+            "feedback_score": 94.89,
+            "pattern_score": 94.89,
+            "strategy_score": 96.89,
+            "selected_strategy": "feedback_strategy_beta",
+            "priority": "low",
+        }
     )
 
     print(result)
@@ -33,16 +27,24 @@ async def run():
 
     decision = result["decision"]
 
-    assert decision["score"] == 95.30
+    assert decision["score"] == 95.56
 
     assert decision["action"] == (
-        "reinforce_execution_strategy"
+        "deploy_feedback_strategy"
     )
 
-    assert decision["priority"] == "high"
+    assert decision["status"] == (
+        "feedback_strategy_authorized"
+    )
 
-    assert decision["strategy"]["name"] == (
-        "strategy_beta"
+    assert decision["priority"] == "low"
+
+    assert decision["feedback_score"] == 94.89
+    assert decision["pattern_score"] == 94.89
+    assert decision["strategy_score"] == 96.89
+
+    assert decision["selected_strategy"] == (
+        "feedback_strategy_beta"
     )
 
     print(

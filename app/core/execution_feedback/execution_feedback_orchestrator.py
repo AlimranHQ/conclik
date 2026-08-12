@@ -37,11 +37,12 @@ class ExecutionFeedbackOrchestrator:
             {},
         )
 
-        # এখানে দুটি আর্গুমেন্টকে একটি ডিকশনারি আকারে পাঠানো হয়েছে
-        pattern_result = await pattern_analyzer.analyze({
-            "feedback": feedback,
-            "pattern_input": pattern_input,
-        })
+        pattern_payload = dict(feedback)
+        pattern_payload.update(pattern_input)
+
+        pattern_result = await pattern_analyzer.analyze(
+            pattern_payload
+        )
 
         patterns = pattern_result["analysis"]
 
