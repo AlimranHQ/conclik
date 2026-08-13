@@ -1,8 +1,13 @@
+from app.core.execution_feedback.execution_feedback_memory_governance import ExecutionFeedbackMemoryGovernance
+
 from app.core.memory.schema.memory_schema import MemoryRecord
 from app.core.memory.memory_manager import memory_manager
 
 
 class ExecutionFeedbackMemoryConsolidation:
+
+    def __init__(self):
+        self.governance = ExecutionFeedbackMemoryGovernance()
 
     def consolidate(self, memory_integration, memory_recall):
         memory_integration = memory_integration or {}
@@ -10,6 +15,10 @@ class ExecutionFeedbackMemoryConsolidation:
 
         experience = memory_integration.get("experience", {})
         recalled = memory_recall.get("experience") or {}
+
+        governance_result = self.governance.govern(experience)
+        if governance_result.get("memory_governance", {}).get("score", 0) < 90:
+            return governance_result
 
         goal = experience.get(
             "goal",
